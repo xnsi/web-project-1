@@ -68,6 +68,7 @@
           </button>
         </div>
         <p id="catalog-status" role="status"></p>
+        <p id="filter-storage" role="status"></p>
         <p id="filter-status" role="status"></p>
         <div class="catalog__grid" id="items"></div>
       </section>
@@ -80,21 +81,34 @@
           </div>
           <a class="booking__link" href="#catalog">К списку встреч</a>
         </div>
-        <form class="form" id="booking-form" aria-labelledby="booking-title">
-          <input type="hidden" name="itemId" />
-          <p class="form__wide" id="form-item"></p>
-          <label>Имя<input name="name" autocomplete="name" required /></label>
-          <label
-            >Количество мест<input name="quantity" inputmode="numeric" value="1" required
-          /></label>
-          <label class="form__wide"
-            >Электронная почта<input type="email" name="email" autocomplete="email" required
-          /></label>
-          <label class="form__wide"
-            >Комментарий (необязательно)<textarea name="comment" rows="3"></textarea>
-          </label>
-          <p class="form__wide" id="form-status" role="status"></p>
-          <button class="form__wide" type="submit" disabled>Забронировать</button>
+        <form id="booking-form" aria-labelledby="booking-title" novalidate>
+          <fieldset class="form">
+            <input type="hidden" name="itemId" />
+            <p class="form__wide" id="form-item"></p>
+            <label>
+              Имя
+              <input name="name" autocomplete="name" required />
+            </label>
+            <label>
+              Количество мест
+              <input name="quantity" inputmode="numeric" value="1" required />
+            </label>
+            <label class="form__wide">
+              Электронная почта
+              <input type="email" name="email" autocomplete="email" required />
+            </label>
+            <label class="form__wide">
+              Комментарий (необязательно)
+              <textarea name="comment" rows="3"></textarea>
+            </label>
+            <button type="submit" class="form__wide">Забронировать</button>
+            <button type="button" class="form__secondary" id="save-draft">
+              Сохранить черновик
+            </button>
+            <button type="button" class="form__secondary" id="clear-form">Очистить форму</button>
+          </fieldset>
+          <p id="form-status" role="status"></p>
+          <p id="draft-status" role="status"></p>
         </form>
       </section>
 

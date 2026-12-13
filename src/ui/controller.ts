@@ -1,6 +1,9 @@
-import { getBookings, getItems } from '../api/client'
+import { createBooking, getBookings, getItems } from '../api/client'
 import { categories, ItemCard } from '../components/item-card'
+import { isFilters } from '../domain/validation'
 import type { ItemWithRemaining } from '../models/types'
+import { readFilters, saveFilters } from '../storage/filters'
+import { form, formStatus, readBooking, resetForm, setupForm } from './form'
 
 const catalog = document.getElementById('items')!
 const search = document.querySelector<HTMLInputElement>('#search')!
@@ -9,6 +12,9 @@ const reset = document.querySelector<HTMLButtonElement>('#reset-filters')!
 const reload = document.querySelector<HTMLButtonElement>('#reload')!
 const selectedId = document.querySelector<HTMLInputElement>('[name="itemId"]')!
 const details = document.getElementById('details')!
+const fields = form.querySelector('fieldset')!
+const submit = form.querySelector<HTMLButtonElement>('[type="submit"]')!
+const filterStorage = document.getElementById('filter-storage')!
 const formItem = document.getElementById('form-item')!
 const catalogStatus = document.getElementById('catalog-status')!
 const bookingsStatus = document.getElementById('bookings-status')!
@@ -37,6 +43,33 @@ function renderCatalog() {
   )
 }
 
+function changeFilters() {
+  renderCatalog()
+  const filters = { search: search.value, category: category.value }
+  if (!isFilters(filters)) return
+  try {
+    saveFilters(filters)
+    filterStorage.textContent = ''
+  } catch {
+    filterStorage.textContent = 'Не удалось сохранить фильтры в этой вкладке.'
+  }
+}
+
+function restoreFilters() {
+  try {
+    const filters = readFilters()
+    if (!filters) return
+    search.value = filters.search
+    category.value = filters.category
+    reset.disabled = false
+  } catch (error) {
+    filterStorage.textContent =
+      error instanceof SyntaxError
+        ? 'Сохранённые фильтры повреждены. Выберите их заново.'
+        : 'Хранилище фильтров недоступно.'
+  }
+}
+
 function showDetails(item: ItemWithRemaining) {
   selectedId.value = item.id
   formItem.textContent = 'Встреча: ' + item.title
@@ -51,15 +84,19 @@ function showDetails(item: ItemWithRemaining) {
   details.replaceChildren(title, description, feature, seats)
 }
 
+function clearSelection(message: string) {
+  selectedId.value = ''
+  formItem.textContent = ''
+  details.textContent = message
+}
+
 function refreshSelection() {
   if (!selectedId.value) return
   const current = items.find((item) => item.id === selectedId.value)
   if (current) {
     showDetails(current)
   } else {
-    selectedId.value = ''
-    formItem.textContent = ''
-    details.textContent = 'Выбранной встречи больше нет. Выберите другую встречу.'
+    clearSelection('Выбранной встречи больше нет. Выберите другую встречу.')
   }
 }
 
@@ -107,14 +144,55 @@ async function loadBookings() {
 }
 
 async function refresh() {
-  if (reload.disabled) return
+  if (reload.disabled) return false
   reload.disabled = true
+  submit.disabled = true
   try {
     const catalogLoaded = await loadCatalog()
     const bookingsLoaded = await loadBookings()
-    reload.textContent = catalogLoaded && bookingsLoaded ? 'Обновить' : 'Повторить'
+    const updated = catalogLoaded && bookingsLoaded
+    reload.textContent = updated ? 'Обновить' : 'Повторить'
+    return updated
   } finally {
     reload.disabled = false
+    submit.disabled = false
+  }
+}
+
+async function submitBooking(event: SubmitEvent) {
+  event.preventDefault()
+  if (fields.disabled || submit.disabled) return
+  formStatus.textContent = ''
+  const input = readBooking()
+  if (!input) return
+  if (!items.some((item) => item.id === input.itemId)) {
+    formStatus.textContent = 'Обновите каталог и выберите встречу.'
+    return
+  }
+
+  fields.disabled = true
+  catalog.inert = true
+  reload.disabled = true
+  formStatus.textContent = 'Отправляем заявку...'
+  try {
+    await createBooking(input)
+  } catch (error) {
+    formStatus.textContent =
+      error instanceof TypeError
+        ? 'Нет связи с сервером. Обновите список заявок перед повтором.'
+        : loadError(error)
+    return
+  } finally {
+    fields.disabled = false
+    catalog.inert = false
+    reload.disabled = false
+  }
+
+  resetForm()
+  selectedId.value = input.itemId
+  formStatus.textContent = 'Заявка сохранена.'
+  if (!(await refresh())) {
+    formStatus.textContent = 'Заявка сохранена, но данные не обновились. Обновите список заявок.'
   }
 }
 
@@ -122,23 +200,31 @@ export function start() {
   for (const [id, label] of Object.entries(categories)) {
     category.add(new Option(label, id))
   }
+  restoreFilters()
+  setupForm(() => {
+    clearSelection('Выберите встречу в каталоге, чтобы увидеть подробности.')
+    renderCatalog()
+  })
+  form.addEventListener('submit', submitBooking)
   catalog.addEventListener('item-select', (event) => {
+    if (fields.disabled) return
     if (!(event instanceof CustomEvent) || !(event.target instanceof ItemCard)) return
     const item = items.find((item) => item.id === event.detail?.id)
     if (!item) return
     for (const card of catalog.children) {
       if (card instanceof ItemCard) card.selected = card === event.target
     }
+    formStatus.textContent = ''
     showDetails(item)
     document.getElementById('booking-title')!.focus()
   })
-  search.addEventListener('input', renderCatalog)
-  category.addEventListener('change', renderCatalog)
+  search.addEventListener('input', changeFilters)
+  category.addEventListener('change', changeFilters)
 
   reset.addEventListener('click', () => {
     search.value = ''
     category.value = ''
-    renderCatalog()
+    changeFilters()
     search.focus()
   })
   reload.addEventListener('click', refresh)
