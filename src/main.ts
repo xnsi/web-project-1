@@ -1,5 +1,4 @@
 import './styles.css'
+import { start } from './ui/controller'
 
-const status = document.getElementById('startup-status')
-if (!status) throw new Error('Не найден элемент startup-status')
-status.textContent = 'TypeScript-модуль подключён. Можно начинать работу.'
+start()

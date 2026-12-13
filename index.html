@@ -3,13 +3,120 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Старт семестрового проекта</title>
+    <title>На полях | Читательский клуб</title>
   </head>
   <body>
+    <header class="header">
+      <a class="header__brand" href="#club">
+        <svg width="40" height="36" viewBox="0 0 40 36" fill="currentColor" aria-hidden="true">
+          <circle cx="20" cy="8" r="6" fill="#c66339" />
+          <path d="M4 8Q13 8 19 15V31Q12 25 4 25ZM36 8Q27 8 21 15V31Q28 25 36 25Z" />
+          <path
+            d="M1 13V28Q12 28 20 34Q28 28 39 28V13"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          />
+        </svg>
+        На полях
+      </a>
+      <nav class="header__nav" aria-label="Разделы клуба">
+        <a href="#catalog">Встречи</a>
+        <a href="#booking">Запись</a>
+        <a href="#bookings">Заявки</a>
+      </nav>
+    </header>
+
     <main>
-      <h1>Стартовый проект</h1>
-      <p id="startup-status">Модуль TypeScript ещё не подключён.</p>
-      <p>Задание и требования находятся в README.md.</p>
+      <section class="intro" id="club">
+        <div>
+          <h1>Читательский клуб</h1>
+          <p>Выберите книгу для обсуждения и забронируйте до пяти мест для себя и друзей.</p>
+        </div>
+        <img class="intro__art" src="/src/books.svg" alt="Чашка чая на стопке книг" />
+      </section>
+
+      <section class="catalog" id="catalog">
+        <div class="catalog__toolbar">
+          <h2>Встречи <span class="catalog__count" id="count" aria-live="polite"></span></h2>
+          <button type="button" class="catalog__action" id="reload">Обновить</button>
+          <label class="catalog__search">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              aria-hidden="true"
+            >
+              <circle cx="8" cy="8" r="6" />
+              <path d="m13 13 5 5" />
+            </svg>
+            <input
+              id="search"
+              type="search"
+              aria-label="Поиск по названию"
+              placeholder="Поиск по названию"
+            />
+          </label>
+          <select id="category" aria-label="Категория">
+            <option value="">Все категории</option>
+          </select>
+          <button type="button" class="catalog__action" id="reset-filters" disabled>
+            Сбросить фильтры
+          </button>
+        </div>
+        <p id="catalog-status" role="status"></p>
+        <p id="filter-storage" role="status"></p>
+        <p id="filter-status" role="status"></p>
+        <div class="catalog__grid" id="items"></div>
+      </section>
+
+      <section class="booking" id="booking" aria-labelledby="booking-title">
+        <div>
+          <h2 id="booking-title" tabindex="-1">Запись на встречу</h2>
+          <div class="booking__details" id="details" aria-live="polite">
+            <p>Выберите встречу в каталоге, чтобы увидеть подробности.</p>
+          </div>
+          <a class="booking__link" href="#catalog">К списку встреч</a>
+        </div>
+        <form id="booking-form" aria-labelledby="booking-title" novalidate>
+          <fieldset class="form">
+            <input type="hidden" name="itemId" />
+            <p class="form__wide" id="form-item"></p>
+            <label>
+              Имя
+              <input name="name" autocomplete="name" required />
+            </label>
+            <label>
+              Количество мест
+              <input name="quantity" inputmode="numeric" value="1" required />
+            </label>
+            <label class="form__wide">
+              Электронная почта
+              <input type="email" name="email" autocomplete="email" required />
+            </label>
+            <label class="form__wide">
+              Комментарий (необязательно)
+              <textarea name="comment" rows="3"></textarea>
+            </label>
+            <button type="submit" class="form__wide">Забронировать</button>
+            <button type="button" class="form__secondary" id="save-draft">
+              Сохранить черновик
+            </button>
+            <button type="button" class="form__secondary" id="clear-form">Очистить форму</button>
+          </fieldset>
+          <p id="form-status" role="status"></p>
+          <p id="draft-status" role="status"></p>
+        </form>
+      </section>
+
+      <section class="bookings" id="bookings">
+        <h2>Заявки</h2>
+        <p id="bookings-status" role="status"></p>
+        <ul class="bookings__list" id="booking-list"></ul>
+      </section>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
