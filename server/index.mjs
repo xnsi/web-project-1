@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { json } from 'node:stream/consumers'
 import { remainingSeats } from '../src/domain/availability.ts'
@@ -65,8 +66,29 @@ function cancelBooking(res, id, body) {
   send(res, 200, booking)
 }
 
-async function handleApi(req, res) {
+async function serveBuild(res, path) {
+  const asset = /^\/assets\/[\w.-]+\.(js|css|svg)$/.exec(path)
+  const types = { js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml' }
+  if (!asset && path !== '/' && path !== '/index.html') {
+    return fail(res, 404, 'NOT_FOUND', 'Страница не найдена.')
+  }
+
+  try {
+    const content = await readFile(asset ? 'dist' + path : 'dist/index.html')
+    const type = asset ? types[asset[1]] : 'text/html'
+    res.writeHead(200, { 'Content-Type': type + '; charset=utf-8' })
+    res.end(content)
+  } catch {
+    fail(res, 404, 'NOT_FOUND', 'Файл сборки не найден.')
+  }
+}
+
+async function handleRequest(req, res) {
   const path = req.url.split('?')[0]
+  if (!path.startsWith('/api/') && (req.method === 'GET' || req.method === 'HEAD')) {
+    return serveBuild(res, path)
+  }
+
   const match = /^\/api\/(items|bookings)(?:\/([^/]+))?$/.exec(path)
   if (!match) return fail(res, 404, 'NOT_FOUND', 'Маршрут не найден.')
   const [, resource, id] = match
@@ -101,10 +123,10 @@ try {
 }
 
 if (!reset) {
-  const port = Number(process.env.PORT || 3000)
+  const port = Number(process.env.PORT || 4000)
   const server = createServer(async (req, res) => {
     try {
-      await handleApi(req, res)
+      await handleRequest(req, res)
     } catch (error) {
       console.error(error)
       fail(res, 500, 'STORAGE_ERROR', 'Не удалось прочитать или сохранить данные клуба.')
@@ -114,7 +136,7 @@ if (!reset) {
     console.error('Ошибка сервера.', error)
     process.exitCode = 1
   })
-  server.listen(port, '127.0.0.1', () =>
+  server.listen(port, '0.0.0.0', () =>
     console.log('Сервер запущен на порту ' + server.address().port),
   )
 }

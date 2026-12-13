@@ -43,9 +43,13 @@ npm run dev
 
 Основа использует практику 2/1 курса и официальные настройки [typescript-eslint](https://typescript-eslint.io/getting-started/), [Stylelint](https://stylelint.io/user-guide/get-started/) и [Vitest](https://vitest.dev/config/passwithnotests).
 
-## API
+## Запуск клуба
 
-Запуск: `node server/index.mjs`. [Каталог](http://127.0.0.1:3000/api/items) (`PORT=3000`). Один процесс, последовательные запросы. При равном `createdAt` первой идёт последняя добавленная заявка.
+После `npm ci` выполните `npm run build` и `npm start`. [Приложение](http://127.0.0.1:4000/) и [API](http://127.0.0.1:4000/api/items) работают на одном порту (`PORT=4000`).
+
+Оставьте `npm start` запущенным. Во втором терминале используйте `npm run dev` (порт 4001) или `npm run preview` (последняя сборка, порт 4002). Все три сервера слушают `0.0.0.0`. Если меняете `PORT`, задайте его в обоих терминалах.
+
+Один процесс, последовательные запросы. При равном `createdAt` первой идёт последняя добавленная заявка.
 
 Если файла `DATA_FILE` (по умолчанию `.runtime/data.json`) нет, сервер создаёт его из `data/seed.json`. Для сброса остановите сервер и выполните `npm run seed`.
 
