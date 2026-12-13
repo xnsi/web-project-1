@@ -43,7 +43,7 @@ function hasLength(value: unknown, min: number, max: number): value is string {
 }
 
 export function isValidQuantity(value: unknown, remaining = Infinity): value is number {
-  return isIntegerInRange(value, 1, 5) && value < remaining
+  return isIntegerInRange(value, 1, 5) && value <= remaining
 }
 
 const bookingFields = ['itemId', 'name', 'email', 'quantity', 'comment']
