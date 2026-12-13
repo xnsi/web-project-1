@@ -21,11 +21,15 @@ export function getBookings() {
   return getList('/api/bookings', isBooking)
 }
 
-export async function createBooking(input: BookingInput) {
-  const response = await fetch('/api/bookings', {
-    method: 'POST',
+async function writeBooking(
+  path: string,
+  method: 'POST' | 'PATCH',
+  body: BookingInput | { status: 'cancelled' },
+) {
+  const response = await fetch(path, {
+    method,
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input),
+    body: JSON.stringify(body),
   })
   const data: unknown = await response.json().catch(() => null)
   if (!response.ok) {
@@ -33,16 +37,29 @@ export async function createBooking(input: BookingInput) {
     const reason =
       isRecord(error) && typeof error.message === 'string'
         ? error.message
-        : 'Не удалось создать заявку.'
+        : 'Не удалось сохранить изменения.'
     throw new Error(`Ошибка HTTP ${response.status}. ${reason}`)
   }
-  if (
-    response.status !== 201 ||
-    !isBooking(data) ||
-    data.status !== 'active' ||
-    data.itemId !== input.itemId
-  ) {
-    throw new Error('Сервер не подтвердил запись. Обновите список заявок перед повтором.')
+  if (response.status !== (method === 'POST' ? 201 : 200) || !isBooking(data)) {
+    throw new Error('Сервер не подтвердил изменения. Обновите список заявок перед повтором.')
   }
   return data
+}
+
+export async function createBooking(input: BookingInput) {
+  const booking = await writeBooking('/api/bookings', 'POST', input)
+  if (booking.status !== 'active' || booking.itemId !== input.itemId) {
+    throw new Error('Сервер не подтвердил запись. Обновите список заявок перед повтором.')
+  }
+  return booking
+}
+
+export async function cancelBooking(id: string) {
+  const booking = await writeBooking('/api/bookings/' + encodeURIComponent(id), 'PATCH', {
+    status: 'cancelled',
+  })
+  if (booking.id !== id || booking.status !== 'cancelled') {
+    throw new Error('Сервер не подтвердил отмену. Обновите список заявок перед повтором.')
+  }
+  return booking
 }

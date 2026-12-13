@@ -249,7 +249,8 @@ button:disabled {
 }
 
 .form__error,
-.form [aria-invalid='true'] {
+.form [aria-invalid='true'],
+.bookings__list button {
   color: #983314;
   border-color: currentcolor;
 }
@@ -272,6 +273,39 @@ button:disabled {
   padding: 0;
   margin-top: 1rem;
   list-style: none;
+}
+
+.bookings__list li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: var(--gap);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 0.875rem;
+}
+
+.bookings__status {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.bookings__list li:has(button) .bookings__status {
+  color: #326451;
+}
+
+.bookings__comment {
+  white-space: pre-wrap;
+  color: var(--muted);
+}
+
+.bookings__list button {
+  margin-top: auto;
+  background: none;
+}
+
+.bookings__list button:enabled:hover {
+  background: #faede5;
 }
 
 @media (width <= 1024px) {

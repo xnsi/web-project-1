@@ -1,7 +1,7 @@
-import { createBooking, getBookings, getItems } from '../api/client'
+import { cancelBooking, createBooking, getBookings, getItems } from '../api/client'
 import { categories, ItemCard } from '../components/item-card'
 import { isFilters } from '../domain/validation'
-import type { ItemWithRemaining } from '../models/types'
+import type { Booking, ItemWithRemaining } from '../models/types'
 import { readFilters, saveFilters } from '../storage/filters'
 import { form, formStatus, readBooking, resetForm, setupForm } from './form'
 
@@ -17,6 +17,7 @@ const submit = form.querySelector<HTMLButtonElement>('[type="submit"]')!
 const filterStorage = document.getElementById('filter-storage')!
 const formItem = document.getElementById('form-item')!
 const catalogStatus = document.getElementById('catalog-status')!
+const list = document.getElementById('booking-list')!
 const bookingsStatus = document.getElementById('bookings-status')!
 let items: ItemWithRemaining[] = []
 
@@ -121,21 +122,42 @@ async function loadCatalog() {
   return true
 }
 
+function bookingRow(booking: Booking) {
+  const row = document.createElement('li')
+  row.id = 'booking-' + booking.id
+  row.tabIndex = -1
+  const title = document.createElement('h3')
+  title.textContent = items.find((item) => item.id === booking.itemId)?.title ?? booking.itemId
+  const status = document.createElement('strong')
+  status.className = 'bookings__status'
+  status.textContent = booking.status === 'active' ? 'Активна' : 'Отменена'
+  const info = document.createElement('p')
+  info.textContent = `${booking.name}. Мест: ${booking.quantity}`
+  row.append(status, title, info)
+
+  if (booking.comment) {
+    const comment = document.createElement('p')
+    comment.className = 'bookings__comment'
+    comment.textContent = booking.comment
+    row.append(comment)
+  }
+  if (booking.status === 'active') {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.textContent = 'Отменить заявку'
+    button.setAttribute('aria-label', `Отменить заявку: ${title.textContent}, ${info.textContent}`)
+    button.addEventListener('click', () => cancel(booking.id, row))
+    row.append(button)
+  }
+  return row
+}
+
 async function loadBookings() {
   bookingsStatus.textContent = 'Загружаем заявки...'
   try {
     const bookings = await getBookings()
     bookingsStatus.textContent = bookings.length ? '' : 'Заявок пока нет.'
-    const list = document.getElementById('booking-list')!
-    list.replaceChildren(
-      ...bookings.map((booking) => {
-        const row = document.createElement('li')
-        const item = items.find((item) => item.id === booking.itemId)
-        const status = booking.status === 'active' ? 'Активна' : 'Отменена'
-        row.textContent = `${item?.title ?? booking.itemId}. Мест: ${booking.quantity}. ${status}`
-        return row
-      }),
-    )
+    list.replaceChildren(...bookings.map(bookingRow))
     return true
   } catch (error) {
     bookingsStatus.textContent = 'Не удалось загрузить заявки. ' + loadError(error)
@@ -143,10 +165,15 @@ async function loadBookings() {
   }
 }
 
+function setBusy(busy: boolean) {
+  reload.disabled = busy
+  submit.disabled = busy
+  for (const button of list.querySelectorAll('button')) button.disabled = busy
+}
+
 async function refresh() {
   if (reload.disabled) return false
-  reload.disabled = true
-  submit.disabled = true
+  setBusy(true)
   try {
     const catalogLoaded = await loadCatalog()
     const bookingsLoaded = await loadBookings()
@@ -154,9 +181,35 @@ async function refresh() {
     reload.textContent = updated ? 'Обновить' : 'Повторить'
     return updated
   } finally {
-    reload.disabled = false
-    submit.disabled = false
+    setBusy(false)
   }
+}
+
+function writeError(error: unknown) {
+  return error instanceof TypeError
+    ? 'Нет связи с сервером. Обновите список заявок перед повтором.'
+    : loadError(error)
+}
+
+async function cancel(id: string, row: HTMLLIElement) {
+  if (reload.disabled) return
+  setBusy(true)
+  bookingsStatus.textContent = 'Отменяем заявку...'
+  try {
+    const cancelled = await cancelBooking(id)
+    row.replaceWith(bookingRow(cancelled))
+  } catch (error) {
+    bookingsStatus.textContent = writeError(error)
+    return
+  } finally {
+    setBusy(false)
+  }
+
+  const updated = await refresh()
+  bookingsStatus.textContent = updated
+    ? 'Заявка отменена.'
+    : 'Заявка отменена, но данные не обновились. Обновите список заявок.'
+  document.getElementById(row.id)?.focus()
 }
 
 async function submitBooking(event: SubmitEvent) {
@@ -172,20 +225,18 @@ async function submitBooking(event: SubmitEvent) {
 
   fields.disabled = true
   catalog.inert = true
-  reload.disabled = true
+  setBusy(true)
   formStatus.textContent = 'Отправляем заявку...'
   try {
-    await createBooking(input)
+    const created = await createBooking(input)
+    list.prepend(bookingRow(created))
   } catch (error) {
-    formStatus.textContent =
-      error instanceof TypeError
-        ? 'Нет связи с сервером. Обновите список заявок перед повтором.'
-        : loadError(error)
+    formStatus.textContent = writeError(error)
     return
   } finally {
     fields.disabled = false
     catalog.inert = false
-    reload.disabled = false
+    setBusy(false)
   }
 
   resetForm()
