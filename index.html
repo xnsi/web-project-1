@@ -39,6 +39,7 @@
       <section class="catalog" id="catalog">
         <div class="catalog__toolbar">
           <h2>Встречи <span class="catalog__count" id="count" aria-live="polite"></span></h2>
+          <button type="button" class="catalog__action" id="reload">Обновить</button>
           <label class="catalog__search">
             <svg
               width="20"
@@ -62,8 +63,12 @@
           <select id="category" aria-label="Категория">
             <option value="">Все категории</option>
           </select>
+          <button type="button" class="catalog__action" id="reset-filters" disabled>
+            Сбросить фильтры
+          </button>
         </div>
         <p id="catalog-status" role="status"></p>
+        <p id="filter-status" role="status"></p>
         <div class="catalog__grid" id="items"></div>
       </section>
 
@@ -77,6 +82,7 @@
         </div>
         <form class="form" id="booking-form" aria-labelledby="booking-title">
           <input type="hidden" name="itemId" />
+          <p class="form__wide" id="form-item"></p>
           <label>Имя<input name="name" autocomplete="name" required /></label>
           <label
             >Количество мест<input name="quantity" inputmode="numeric" value="1" required
