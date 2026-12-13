@@ -76,3 +76,9 @@ item-b,"Проза, ""Последний рейс трамвая""",8
 ```
 
 `npm run check` запускает автоматические проверки и сборку. [Результаты приёмки](docs/Проверки.md).
+
+### Запуск через Compose
+
+`docker compose up --build` собирает образ из [Containerfile](Containerfile) и запускает клуб на `0.0.0.0:4000`. Переменная `PORT` меняет внешний порт. Логи доступны по команде `docker compose logs -f club`.
+
+При первом запуске сервер создаёт `/app/.runtime/data.json` из `data/seed.json`. Команда `docker compose down` останавливает клуб и сохраняет том `club-data`. Чтобы удалить все заявки и восстановить каталог, после остановки выполните `docker compose run --rm club npm run seed`.

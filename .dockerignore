@@ -1,0 +1,12 @@
+*
+!package.json
+!package-lock.json
+!index.html
+!tsconfig.json
+!vite.config.mjs
+!src/**/*.ts
+!src/**/*.css
+!src/**/*.svg
+!tests/*.ts
+!server/*.mjs
+!data/seed.json

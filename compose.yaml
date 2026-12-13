@@ -1,0 +1,12 @@
+services:
+  club:
+    build:
+      context: .
+      dockerfile: Containerfile
+    ports:
+      - '0.0.0.0:${PORT:-4000}:4000'
+    volumes:
+      - club-data:/app/.runtime
+
+volumes:
+  club-data:
