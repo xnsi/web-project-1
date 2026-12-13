@@ -1,2 +1,20 @@
-// HTTP-клиент. R3, R5, R8; проверка U4.
-export {}
+import { isBooking, isItemWithRemaining } from '../domain/validation'
+
+async function getList<T>(path: string, isEntry: (value: unknown) => value is T): Promise<T[]> {
+  const response = await fetch(path)
+  if (!response.ok) throw new Error(`Ошибка HTTP ${response.status}`)
+
+  const data: unknown = await response.json()
+  if (!Array.isArray(data) || !data.every(isEntry)) {
+    throw new Error('Неверные данные сервера.')
+  }
+  return data
+}
+
+export function getItems() {
+  return getList('/api/items', isItemWithRemaining)
+}
+
+export function getBookings() {
+  return getList('/api/bookings', isBooking)
+}
