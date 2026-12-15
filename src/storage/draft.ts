@@ -1,7 +1,7 @@
 import { isDraft } from '../domain/validation'
 import type { Draft } from '../models/types'
 
-const key = 'club.draft'
+const key = 'club.draft:defense'
 
 export function readDraft(): Draft | null {
   const raw = localStorage.getItem(key)
