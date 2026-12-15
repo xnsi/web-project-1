@@ -238,6 +238,10 @@ button:disabled {
   align-items: start;
 }
 
+.form__actions {
+  display: contents;
+}
+
 .form__secondary {
   background: transparent;
   color: var(--ink);
@@ -354,5 +358,17 @@ button:disabled {
 
   .form {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (width <= 480px) {
+  .form__actions {
+    display: grid;
+    gap: 12px;
+    reading-flow: grid-rows;
+  }
+
+  #save-draft {
+    order: 1;
   }
 }
