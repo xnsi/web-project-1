@@ -1,7 +1,7 @@
 import { cancelBooking, createBooking, getBookings, getItems } from '../api/client'
 import { categories, ItemCard } from '../components/item-card'
 import { isFilters } from '../domain/validation'
-import type { Booking, ItemWithRemaining } from '../models/types'
+import type { Booking, BookingStatus, ItemWithRemaining } from '../models/types'
 import { readFilters, saveFilters } from '../storage/filters'
 import { form, formStatus, readBooking, resetForm, setupForm } from './form'
 
@@ -27,7 +27,7 @@ function renderCatalog() {
   const matches = items.filter(
     (item) =>
       (!category.value || item.category === category.value) &&
-      item.title.toLowerCase().includes(query),
+      (item.title.toLowerCase().includes(query) || item.description.toLowerCase().includes(query)),
   )
   document.getElementById('count')!.textContent = String(matches.length)
   document.getElementById('filter-status')!.textContent =
@@ -113,13 +113,18 @@ async function loadCatalog() {
     items = await getItems()
   } catch (error) {
     catalogStatus.textContent =
-      loadError(error) + (items.length ? ' Показаны ранее загруженные встречи.' : '')
+      `Не удалось загрузить каталог: ${loadError(error)} Повторите попытку.` +
+      (items.length ? ' Показаны ранее загруженные встречи.' : '')
     return false
   }
   catalogStatus.textContent = items.length ? '' : 'В каталоге пока нет встреч.'
   refreshSelection()
   renderCatalog()
   return true
+}
+
+function statusLabel(status: BookingStatus): string {
+  return status === 'active' ? 'Действует' : 'Отменена'
 }
 
 function bookingRow(booking: Booking) {
@@ -130,7 +135,7 @@ function bookingRow(booking: Booking) {
   title.textContent = items.find((item) => item.id === booking.itemId)?.title ?? booking.itemId
   const status = document.createElement('strong')
   status.className = 'bookings__status'
-  status.textContent = booking.status === 'active' ? 'Активна' : 'Отменена'
+  status.textContent = statusLabel(booking.status)
   const info = document.createElement('p')
   info.textContent = `${booking.name}. Мест: ${booking.quantity}`
   row.append(status, title, info)
@@ -257,7 +262,7 @@ export function start() {
     renderCatalog()
   })
   form.addEventListener('submit', submitBooking)
-  catalog.addEventListener('item-select', (event) => {
+  catalog.addEventListener('defense-select', (event) => {
     if (fields.disabled) return
     if (!(event instanceof CustomEvent) || !(event.target instanceof ItemCard)) return
     const item = items.find((item) => item.id === event.detail?.id)

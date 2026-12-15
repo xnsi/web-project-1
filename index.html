@@ -56,8 +56,8 @@
             <input
               id="search"
               type="search"
-              aria-label="Поиск по названию"
-              placeholder="Поиск по названию"
+              aria-label="Поиск по названию или описанию"
+              placeholder="Название или описание"
             />
           </label>
           <select id="category" aria-label="Категория">
@@ -98,14 +98,16 @@
               <input type="email" name="email" autocomplete="email" required />
             </label>
             <label class="form__wide">
-              Комментарий (необязательно)
+              <span>Комментарий: <span id="comment-count">0</span> / 200 (необязательно)</span>
               <textarea name="comment" rows="3"></textarea>
             </label>
-            <button type="submit" class="form__wide">Забронировать</button>
-            <button type="button" class="form__secondary" id="save-draft">
-              Сохранить черновик
-            </button>
-            <button type="button" class="form__secondary" id="clear-form">Очистить форму</button>
+            <div class="form__actions">
+              <button type="submit" class="form__wide">Забронировать</button>
+              <button type="button" class="form__secondary" id="save-draft">
+                Сохранить черновик
+              </button>
+              <button type="button" class="form__secondary" id="clear-form">Очистить форму</button>
+            </div>
           </fieldset>
           <p id="form-status" role="status"></p>
           <p id="draft-status" role="status"></p>

@@ -4,10 +4,15 @@ import { readDraft, removeDraft, saveDraft } from '../storage/draft'
 export const form = document.querySelector<HTMLFormElement>('#booking-form')!
 export const formStatus = document.getElementById('form-status')!
 const draftStatus = document.getElementById('draft-status')!
+const comment = form.querySelector('textarea')!
 const fieldError = document.createElement('span')
 fieldError.id = 'field-error'
 fieldError.className = 'form__error'
 fieldError.role = 'alert'
+
+function updateCommentCount() {
+  document.getElementById('comment-count')!.textContent = String(comment.value.length)
+}
 
 function clearError() {
   const field = form.querySelector('[aria-invalid]')
@@ -70,6 +75,7 @@ function storeDraft() {
 export function resetForm() {
   clearError()
   form.reset()
+  updateCommentCount()
   try {
     removeDraft()
     draftStatus.textContent = ''
@@ -80,6 +86,8 @@ export function resetForm() {
 
 export function setupForm(clearSelection: () => void) {
   restoreDraft()
+  updateCommentCount()
+  comment.addEventListener('input', updateCommentCount)
   form.addEventListener('input', (event) => {
     if (event.target instanceof HTMLElement && event.target.hasAttribute('aria-invalid')) {
       clearError()

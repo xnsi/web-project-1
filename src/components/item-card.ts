@@ -9,7 +9,7 @@ export const categories: Record<Category, string> = {
 
 /**
  * item принимает встречу с остатком мест, selected отмечает текущий выбор.
- * При выборе событие item-select передаёт идентификатор встречи в detail.id.
+ * При выборе событие defense-select передаёт идентификатор встречи в detail.id.
  */
 export class ItemCard extends HTMLElement {
   private readonly root = this.attachShadow({ mode: 'open' })
@@ -62,7 +62,7 @@ export class ItemCard extends HTMLElement {
 
   private select = () => {
     this.button.dispatchEvent(
-      new CustomEvent('item-select', {
+      new CustomEvent('defense-select', {
         detail: { id: this.itemId },
         bubbles: true,
         composed: true,
