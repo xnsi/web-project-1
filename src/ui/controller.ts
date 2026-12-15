@@ -27,7 +27,7 @@ function renderCatalog() {
   const matches = items.filter(
     (item) =>
       (!category.value || item.category === category.value) &&
-      item.title.toLowerCase().includes(query),
+      (item.title.toLowerCase().includes(query) || item.description.toLowerCase().includes(query)),
   )
   document.getElementById('count')!.textContent = String(matches.length)
   document.getElementById('filter-status')!.textContent =
