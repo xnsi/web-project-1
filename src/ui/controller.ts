@@ -113,7 +113,8 @@ async function loadCatalog() {
     items = await getItems()
   } catch (error) {
     catalogStatus.textContent =
-      loadError(error) + (items.length ? ' Показаны ранее загруженные встречи.' : '')
+      `Не удалось загрузить каталог: ${loadError(error)} Повторите попытку.` +
+      (items.length ? ' Показаны ранее загруженные встречи.' : '')
     return false
   }
   catalogStatus.textContent = items.length ? '' : 'В каталоге пока нет встреч.'
