@@ -15,5 +15,5 @@ COPY src/domain ./src/domain
 COPY data/seed.json ./data/
 RUN mkdir .runtime && chown node:node .runtime
 USER node
-EXPOSE 4000
+EXPOSE 5000
 CMD ["node", "server/index.mjs"]
