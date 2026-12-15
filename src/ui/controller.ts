@@ -1,7 +1,7 @@
 import { cancelBooking, createBooking, getBookings, getItems } from '../api/client'
 import { categories, ItemCard } from '../components/item-card'
 import { isFilters } from '../domain/validation'
-import type { Booking, ItemWithRemaining } from '../models/types'
+import type { Booking, BookingStatus, ItemWithRemaining } from '../models/types'
 import { readFilters, saveFilters } from '../storage/filters'
 import { form, formStatus, readBooking, resetForm, setupForm } from './form'
 
@@ -122,6 +122,10 @@ async function loadCatalog() {
   return true
 }
 
+function statusLabel(status: BookingStatus): string {
+  return status === 'active' ? 'Действует' : 'Отменена'
+}
+
 function bookingRow(booking: Booking) {
   const row = document.createElement('li')
   row.id = 'booking-' + booking.id
@@ -130,7 +134,7 @@ function bookingRow(booking: Booking) {
   title.textContent = items.find((item) => item.id === booking.itemId)?.title ?? booking.itemId
   const status = document.createElement('strong')
   status.className = 'bookings__status'
-  status.textContent = booking.status === 'active' ? 'Активна' : 'Отменена'
+  status.textContent = statusLabel(booking.status)
   const info = document.createElement('p')
   info.textContent = `${booking.name}. Мест: ${booking.quantity}`
   row.append(status, title, info)
