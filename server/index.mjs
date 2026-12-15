@@ -30,7 +30,7 @@ function getData(res, resource, id) {
 }
 
 function createBooking(res, body) {
-  const result = validateBookingInput(body)
+  const result = validateBookingInput(body, 3)
   if (!result.ok) return fail(res, 400, 'VALIDATION_ERROR', result.message)
 
   const data = readData()

@@ -52,7 +52,7 @@ function invalid(field: keyof BookingInput, message: string): BookingResult {
   return { ok: false, field, message }
 }
 
-export function validateBookingInput(value: unknown): BookingResult {
+export function validateBookingInput(value: unknown, maxQuantity = 5): BookingResult {
   if (!isRecord(value) || Object.keys(value).some((key) => !bookingFields.includes(key))) {
     return { ok: false, message: 'Проверьте состав полей заявки.' }
   }
@@ -66,7 +66,9 @@ export function validateBookingInput(value: unknown): BookingResult {
   if (email.length > 120 || !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(email)) {
     return invalid('email', 'Введите адрес в формате name@example.ru до 120 символов.')
   }
-  if (!isValidQuantity(quantity)) return invalid('quantity', 'Введите целое число мест от 1 до 5.')
+  if (!isValidQuantity(quantity, maxQuantity)) {
+    return invalid('quantity', `Введите целое число мест от 1 до ${maxQuantity}.`)
+  }
   if (!hasLength(comment, 0, 200)) {
     return invalid('comment', 'Комментарий должен быть не длиннее 200 символов.')
   }
