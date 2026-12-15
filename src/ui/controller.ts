@@ -257,7 +257,7 @@ export function start() {
     renderCatalog()
   })
   form.addEventListener('submit', submitBooking)
-  catalog.addEventListener('item-select', (event) => {
+  catalog.addEventListener('defense-select', (event) => {
     if (fields.disabled) return
     if (!(event instanceof CustomEvent) || !(event.target instanceof ItemCard)) return
     const item = items.find((item) => item.id === event.detail?.id)
